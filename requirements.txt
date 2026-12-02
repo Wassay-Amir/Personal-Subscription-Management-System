@@ -1,0 +1,8 @@
+fastapi
+uvicorn[standard]
+PyJWT
+bcrypt
+cryptography
+python-dotenv
+sqlalchemy
+psycopg2-binary

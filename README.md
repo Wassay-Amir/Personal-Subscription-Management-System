@@ -22,8 +22,8 @@ A secure full-stack web application that helps users manage their subscriptions 
 - **Networking:** Python Socket Programming
 
 ## Team
-- Team Member 1: Your Name
-- Team Member 2: Partner's Name
+- Team Member 1: AbdulWassay Amir
+- Team Member 2: Shahzaib Khan
 
 ## Project Phases
 1. Backend, Database and Sockets

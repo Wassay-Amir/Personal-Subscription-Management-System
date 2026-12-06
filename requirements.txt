@@ -5,4 +5,5 @@ bcrypt
 cryptography
 python-dotenv
 sqlalchemy
-psycopg[binary]
+psycopg2-binary
+email-validator

@@ -224,3 +224,8 @@ __marimo__/
 
 # Ignore environment files in all directories
 **/.env
+c.txt
+.vscode/
+
+c.txt
+.vscode/

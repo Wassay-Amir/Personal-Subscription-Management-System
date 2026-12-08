@@ -222,12 +222,16 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Ignore environment files in all directories
+# Ignore environment files in all directories (.env.example is the template)
 **/.env
+!.env.example
+
+# Local test files (curl cookie jars, request bodies)
 c.txt
+cp.json
+login*.json
 .vscode/
 
-c.txt
-.vscode/
-cp.json
-login_new.json
+# Frontend (Phase 2)
+node_modules/
+frontend/dist/

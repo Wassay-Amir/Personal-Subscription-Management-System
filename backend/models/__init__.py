@@ -1,4 +1,4 @@
+from backend.models.record import Record
 from backend.models.user import User
-from backend.models.subscription import Subscription
 
-__all__ = ["User", "Subscription"]
+__all__ = ["User", "Record"]

@@ -68,6 +68,18 @@ python -m scripts.create_admin admin@example.com
 
 That's it: after a `git pull` you only repeat step 1's `pip install -r requirements.txt` when `requirements.txt` changed.
 
+## Quick start (frontend)
+
+You need Node.js 20.19 or newer (LTS) and the backend running on port 8000 (see above). In a second terminal:
+```
+cd frontend
+npm install
+npm run dev
+```
+Open http://localhost:5173. Vite forwards every `/api` request to the backend at `127.0.0.1:8000`, so there is nothing to configure.
+
+For the VM, build the static files with `npm run build`; they end up in `frontend/dist/`.
+
 ### Settings (`.env`)
 | Key | Meaning |
 |---|---|
@@ -98,6 +110,12 @@ scripts/
   make_env.py      create .env + database
   create_admin.py  create or promote an admin
   show_db.py       print stored hashes and encrypted phones (evidence)
+frontend/
+  vite.config.js   dev server on 5173, proxies /api to the backend
+  src/api.js       fetch helper (relative URLs, sends the cookie)
+  src/auth.js      current user from /auth/me, login, logout, register
+  src/router.js    pages and the logged-in / logged-out guard
+  src/views/       Login, Register, Change password, Home
 server.py, client.py   Phase 1 socket programs (port 9000)
 docs/              evidence reports
 ```

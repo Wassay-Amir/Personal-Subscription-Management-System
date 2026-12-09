@@ -1,6 +1,6 @@
 <script setup>
 import { useRouter } from 'vue-router'
-import { auth, logout } from './auth.js'
+import { auth, isAdmin, logout } from './auth.js'
 
 const router = useRouter()
 
@@ -18,7 +18,9 @@ async function onLogout() {
     <RouterLink to="/" class="brand">Subscription Manager</RouterLink>
 
     <nav v-if="auth.user" class="nav">
-      <RouterLink to="/">Home</RouterLink>
+      <RouterLink to="/">Subscriptions</RouterLink>
+      <RouterLink v-if="isAdmin()" to="/admin/users">Users</RouterLink>
+      <RouterLink to="/status">Status</RouterLink>
       <RouterLink to="/change-password">Change password</RouterLink>
       <span class="who">
         {{ auth.user.email }}

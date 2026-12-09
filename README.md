@@ -115,7 +115,9 @@ frontend/
   src/api.js       fetch helper (relative URLs, sends the cookie)
   src/auth.js      current user from /auth/me, login, logout, register
   src/router.js    pages and the logged-in / logged-out guard
-  src/views/       Login, Register, Change password, Home
+  src/subscriptions.js   subscription API calls, monthly cost and renewal-date helpers
+  src/views/       Subscriptions (list + totals), Subscription form (add/edit),
+                   Users (admin only), Status, Login, Register, Change password
 server.py, client.py   Phase 1 socket programs (port 9000)
 docs/              evidence reports
 ```

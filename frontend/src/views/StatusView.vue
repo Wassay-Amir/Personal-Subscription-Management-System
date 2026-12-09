@@ -1,10 +1,10 @@
 <script setup>
+// Server status: which server answered and how the request reached it.
+// On the VMs this shows VM2's hostname and, through Nginx, your laptop's IP in X-Real-IP.
 import { onMounted, ref } from 'vue'
 import { api } from '../api.js'
 import { auth } from '../auth.js'
 
-// /health and /whoami show which server answered and how we reached it.
-// Useful to check the app end to end: laptop (Vite) or VM1 (Nginx -> VM2).
 const health = ref(null)
 const whoami = ref(null)
 const error = ref('')
@@ -20,16 +20,11 @@ onMounted(async () => {
 
 <template>
   <section class="card">
-    <h1>Welcome, {{ auth.user.email }}</h1>
-    <p class="muted">
-      You are logged in as <span class="badge" :class="auth.user.role">{{ auth.user.role }}</span>.
-    </p>
-  </section>
-
-  <section class="card">
-    <h2>Connection</h2>
+    <h1>Server status</h1>
     <p v-if="error" class="alert error">{{ error }}</p>
     <dl v-else-if="health && whoami" class="facts">
+      <dt>Logged in as</dt>
+      <dd>{{ auth.user.email }} <span class="badge" :class="auth.user.role">{{ auth.user.role }}</span></dd>
       <dt>API server</dt>
       <dd>{{ health.hostname }} ({{ health.ip }})</dd>
       <dt>Database</dt>

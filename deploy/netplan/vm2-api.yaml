@@ -1,0 +1,13 @@
+# VM2 (bsai25026-api): copy to /etc/netplan/60-lab.yaml, then: sudo chmod 600 /etc/netplan/60-lab.yaml && sudo netplan apply
+# Check the adapter names first with: ip link
+#   NAT adapter (internet, apt only)  -> usually enp0s3 on VirtualBox
+#   Host-only adapter (lab network)   -> usually enp0s8 on VirtualBox
+network:
+  version: 2
+  ethernets:
+    enp0s3:            # NAT adapter: gets its address (and the default route) from the hypervisor
+      dhcp4: true
+    enp0s8:            # host-only adapter: static lab IP, NO gateway (on-link only)
+      dhcp4: false
+      addresses:
+        - 192.168.26.20/24

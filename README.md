@@ -80,6 +80,10 @@ Open http://localhost:5173. Vite forwards every `/api` request to the backend at
 
 For the VM, build the static files with `npm run build`; they end up in `frontend/dist/`.
 
+## Deployment (Phase 2: two VMs)
+
+See **[DEPLOY.md](DEPLOY.md)**: VM1 runs Nginx and the frontend (`192.168.26.10`), VM2 runs the backend under systemd and PostgreSQL (`192.168.26.20`). One setup script per VM does the installation.
+
 ### Settings (`.env`)
 | Key | Meaning |
 |---|---|
@@ -118,6 +122,11 @@ frontend/
   src/subscriptions.js   subscription API calls, monthly cost and renewal-date helpers
   src/views/       Subscriptions (list + totals), Subscription form (add/edit),
                    Users (admin only), Status, Login, Register, Change password
+deploy/
+  netplan/         static lab IPs for VM1 and VM2
+  vm1-web/         Nginx site 'lab' + setup.sh
+  vm2-api/         systemd service, PostgreSQL config, pg_hba.conf + setup.sh
+DEPLOY.md          step-by-step VM deployment and evidence commands
 server.py, client.py   Phase 1 socket programs (port 9000)
 docs/              evidence reports
 ```

@@ -1,0 +1,15 @@
+# /etc/nginx/sites-available/lab  (Phase 2, plain HTTP)
+# The browser only talks to this server. It serves the Vue build and forwards
+# every /api/ request to the backend on VM2 by hostname (api.lab.local, from /etc/hosts).
+server {
+    listen 80 default_server;
+    root /var/www/app;
+    location / { try_files $uri /index.html; }
+
+    location /api/ {
+        proxy_pass http://api.lab.local:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    }
+}

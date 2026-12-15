@@ -1,0 +1,22 @@
+[Unit]
+Description=Subscription Manager API (FastAPI + gunicorn)
+After=network.target postgresql.service
+Requires=postgresql.service
+
+[Service]
+User=bsai25026-api
+Group=www-data
+WorkingDirectory=/opt/subscription-app
+EnvironmentFile=/opt/subscription-app/.env
+ExecStart=/opt/subscription-app/venv/bin/gunicorn backend.main:app \
+    --worker-class uvicorn_worker.UvicornWorker \
+    --workers 2 \
+    --bind 192.168.26.20:8000 \
+    --forwarded-allow-ips=192.168.26.10 \
+    --access-logfile - \
+    --error-logfile -
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

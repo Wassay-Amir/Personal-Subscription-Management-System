@@ -80,9 +80,19 @@ Open http://localhost:5173. Vite forwards every `/api` request to the backend at
 
 For the VM, build the static files with `npm run build`; they end up in `frontend/dist/`.
 
-## Deployment (Phase 2: two VMs)
+## Deployment
 
-See **[DEPLOY.md](DEPLOY.md)**: VM1 runs Nginx and the frontend (`192.168.26.10`), VM2 runs the backend under systemd and PostgreSQL (`192.168.26.20`). One setup script per VM does the installation.
+The app is deployed in two ways. Every step is in **[DEPLOY.md](DEPLOY.md)**.
+
+| | Two VMs | Docker (third VM) |
+|---|---|---|
+| Address | https://192.168.26.10 | https://192.168.26.30 |
+| Frontend | Nginx on VM1 `bsai25026-web` (`.10`) | container `web` |
+| Backend | gunicorn under systemd on VM2 `bsai25026-api` (`.20`) | container `api` |
+| Database | PostgreSQL 16 on VM2, `127.0.0.1` only | container `db`, volume `db-data` |
+| Reachable from outside | 443, 80 (redirect), SSH from the laptop only | 443 only |
+
+Security in both: self-signed certificate with TLS 1.2/1.3, `Secure` + `HttpOnly` + `SameSite=Strict` login cookie, and a login rate limit in Nginx (5 per minute per client, then `429`). The two VMs are also protected by UFW. The browser warns about the certificate because it is self-signed.
 
 ### Settings (`.env`)
 | Key | Meaning |
@@ -91,8 +101,10 @@ See **[DEPLOY.md](DEPLOY.md)**: VM1 runs Nginx and the frontend (`192.168.26.10`
 | `JWT_SECRET` | Signs the login token. Random, per machine. |
 | `FERNET_KEY` | Encrypts phone numbers. Changing it makes stored phones unreadable. |
 | `JWT_EXPIRE_MINUTES` | Login lifetime, 15 to 30 (default 30). |
-| `SERVER_IP` | IP shown by `/health` and `/whoami`. Laptop `127.0.0.1`, VM2 `192.168.26.20`. |
+| `SERVER_IP` | IP shown by `/health` and `/whoami`. Laptop `127.0.0.1`, VM2 `192.168.26.20`, Docker `192.168.26.30`. |
 | `COOKIE_SECURE` | `false` on plain HTTP (Phases 1-2), `true` with HTTPS (Phase 3). |
+
+The Docker VM has its own `.env`, created by `deploy/docker/make_secrets.sh` (`DB_NAME`, `DB_USER` and `DB_PASSWORD` instead of `DATABASE_URL`).
 
 See `.env.example` for the template. The app refuses to start, with a clear message, if a required value is missing.
 
@@ -123,10 +135,15 @@ frontend/
   src/views/       Subscriptions (list + totals), Subscription form (add/edit),
                    Users (admin only), Status, Login, Register, Change password
 deploy/
-  netplan/         static lab IPs for VM1 and VM2
-  vm1-web/         Nginx site 'lab' + setup.sh
-  vm2-api/         systemd service, PostgreSQL config, pg_hba.conf + setup.sh
-DEPLOY.md          step-by-step VM deployment and evidence commands
+  netplan/         static lab IPs for the three VMs
+  vm1-web/         setup.sh (Nginx, HTTP), secure.sh (certificate, HTTPS)
+  vm2-api/         setup.sh (PostgreSQL, systemd service), secure.sh (Secure cookie)
+  nginx/           HTTPS site for VM1: TLS, redirect, login rate limit
+  firewall/        UFW script and status for VM1 and VM2
+  docker/          setup.sh, secrets and certificate script, Nginx config, web image
+Dockerfile         backend image
+docker-compose.yml web, api and db on the network lab-net
+DEPLOY.md          step-by-step deployment and evidence commands
 server.py, client.py   Phase 1 socket programs (port 9000)
 docs/              evidence reports
 ```
@@ -181,7 +198,7 @@ A **record** (subscription):
 - `phone`: 7 to 15 digits, optional leading `+`
 - Responses add `id`. Lists are sorted by renewal date.
 
-Status codes: 200 OK, 201 created, 400 bad input, 401 not logged in / session expired, 403 not allowed (not admin), 404 not found (or not yours), 500 server error.
+Status codes: 200 OK, 201 created, 400 bad input, 401 not logged in / session expired, 403 not allowed (not admin), 404 not found (or not yours), 429 too many logins (sent by Nginx), 500 server error.
 
 ---
 

@@ -138,5 +138,51 @@ Run each in a terminal whose prompt shows the hostname.
 | Laptop can't ping the VMs | the host-only adapter on Windows has `192.168.26.1` |
 | `502 Bad Gateway` in the browser | VM2 backend is down: `sudo systemctl status subscription-api`, `sudo journalctl -u subscription-api -n 50` |
 | `subscription-api` keeps restarting | `192.168.26.20` not configured on VM2 (`ip addr`), or see the journal |
-| Login works but you are logged out at once | `COOKIE_SECURE` must be `false` in `/opt/subscription-app/.env` on plain HTTP |
+| Login works but you are logged out at once | `COOKIE_SECURE` must be `false` in `/opt/subscription-app/.env` on plain HTTP, and `true` with HTTPS (Phase 3) |
 | Page refresh on `/status` gives 404 | the `lab` site is not enabled: `ls /etc/nginx/sites-enabled/` should show only `lab` |
+
+---
+
+# Phase 3: securing the two VMs
+
+Run these after the Phase 2 steps above, in the project folder on each VM.
+
+VM2 (Secure cookie, and gunicorn trusts forwarded headers only from VM1):
+```bash
+sudo bash deploy/vm2-api/secure.sh
+```
+VM1 (self-signed certificate, TLS 1.2/1.3, port 80 redirects to HTTPS, 5 logins per minute with 429):
+```bash
+sudo bash deploy/vm1-web/secure.sh
+```
+Firewall, from the VM console:
+```bash
+sudo bash deploy/firewall/ufw_vm1.sh     # on VM1
+sudo bash deploy/firewall/ufw_vm2.sh     # on VM2
+```
+Open **https://192.168.26.10** (the browser warns because the certificate is self-signed). From now on the backend is only reachable through VM1, and `/whoami` shows the laptop's address as `client_ip`, because the backend trusts the header that VM1 sends.
+
+If VirtualBox runs on top of Hyper-V (Windows with WSL), give each VM **one** CPU: with two, Ubuntu can stop at "Loading essential drivers".
+
+---
+
+# Phase 3: Docker deployment (third VM)
+
+`bsai25026-docker`, `192.168.26.30/24`: Ubuntu Server 24.04 with a NAT adapter and the same host-only adapter as the other VMs. **Do not enable UFW here**, because ports published by Docker bypass it.
+
+```bash
+git clone https://github.com/Wassay-Amir/Personal-Subscription-Management-System.git
+cd Personal-Subscription-Management-System
+sudo cp deploy/netplan/vm3-docker.yaml /etc/netplan/60-lab.yaml
+sudo chmod 600 /etc/netplan/60-lab.yaml && sudo netplan apply
+sudo bash deploy/docker/setup.sh
+```
+The script installs Docker Engine, creates `.env` (random secrets) and a self-signed certificate, then builds and starts three containers on the network `lab-net`. Open **https://192.168.26.30**.
+
+| Container | Image | Port | Reachable from |
+|---|---|---|---|
+| `web` | `nginx:stable` + Vue build | 443, published | anywhere on the lab network |
+| `api` | `python:3.12-slim` + backend | 8000, not published | containers on `lab-net`, by name (`http://api:8000`) |
+| `db` | `postgres:16`, volume `db-data` | 5432, not published | containers on `lab-net`, by name (`db:5432`) |
+
+After a `git pull`, run the setup script again. The data, `.env` and certificate are kept.

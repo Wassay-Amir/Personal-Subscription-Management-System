@@ -40,6 +40,11 @@ cp -r "$DIST/." "$WEB_ROOT/"
 chown -R root:root "$WEB_ROOT"
 chmod -R a+rX "$WEB_ROOT"
 
+if [ -e /etc/nginx/sites-enabled/subscription-app ]; then
+  step "HTTPS is already set up (deploy/vm1-web/secure.sh): frontend updated, Nginx site unchanged"
+  exit 0
+fi
+
 step "Enabling the Nginx site 'lab' (and disabling the default site)"
 install -m 644 "$HERE/lab.nginx" /etc/nginx/sites-available/lab
 ln -sf /etc/nginx/sites-available/lab /etc/nginx/sites-enabled/lab

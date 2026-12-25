@@ -41,6 +41,10 @@ export async function api(path, { method = 'GET', body } = {}) {
 
   if (!response.ok) {
     if (response.status === 401 && !path.startsWith('/auth/')) onSessionExpired()
+    if (response.status === 429) {
+      // sent by Nginx (login rate limit), so there is no JSON message
+      throw new ApiError('Too many login attempts. Please wait a minute and try again.', 429)
+    }
     throw new ApiError(json?.message || `Request failed (${response.status})`, response.status, json?.data)
   }
   return json?.data

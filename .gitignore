@@ -235,3 +235,7 @@ login*.json
 # Frontend (Phase 2)
 node_modules/
 frontend/dist/
+
+# Docker TLS certificate and key (created on the VM)
+deploy/docker/certs/
+*.key
